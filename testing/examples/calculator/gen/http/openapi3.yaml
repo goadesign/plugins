@@ -35,21 +35,23 @@ paths:
                                 result: 0.6697833948471263
     /batch/add:
         get:
-            tags:
-                - calculator
-            summary: batch_add calculator
             description: Add multiple pairs of numbers using streaming
             operationId: calculator#batch_add
             responses:
                 "101":
-                    description: Switching Protocols response.
                     content:
                         application/json:
-                            schema:
-                                $ref: '#/components/schemas/BatchAddResponseBody'
                             example:
                                 index: 4346106390186751403
                                 result: 0.9017860010086814
+                            schema:
+                                $ref: '#/components/schemas/BatchAddResponseBody'
+                    description: Switching Protocols response.
+            summary: batch_add calculator
+            tags:
+                - calculator
+            x-goa-streaming-payload:
+                $ref: '#/components/schemas/AddRequestBody'
     /divide:
         post:
             tags:

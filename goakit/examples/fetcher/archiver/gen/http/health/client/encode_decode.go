@@ -15,6 +15,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
 
 	goahttp "goa.design/goa/v3/http"
 )
@@ -23,6 +24,9 @@ import (
 // to call the "health" service "show" endpoint
 func (c *Client) BuildShowRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ShowHealthPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("health", "show", u.String(), err)

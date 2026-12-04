@@ -15,6 +15,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
 
 	goahttp "goa.design/goa/v3/http"
 	testhttpgrpc "goa.design/plugins/v3/testing/examples/httpgrpc/gen/test_http_grpc"
@@ -24,6 +25,9 @@ import (
 // path set to call the "test-http-grpc" service "http_no_stream" endpoint
 func (c *Client) BuildHTTPNoStreamRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: HTTPNoStreamTestHTTPGrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-http-grpc", "http_no_stream", u.String(), err)
@@ -105,6 +109,9 @@ func DecodeHTTPNoStreamResponse(decoder func(*http.Response) goahttp.Decoder, re
 // endpoint
 func (c *Client) BuildHTTPNoStreamErrorRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: HTTPNoStreamErrorTestHTTPGrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-http-grpc", "http_no_stream_error", u.String(), err)
@@ -203,6 +210,9 @@ func DecodeHTTPNoStreamErrorResponse(decoder func(*http.Response) goahttp.Decode
 // "http_server_stream_sse" endpoint
 func (c *Client) BuildHTTPServerStreamSseRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: HTTPServerStreamSseTestHTTPGrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-http-grpc", "http_server_stream_sse", u.String(), err)
@@ -275,6 +285,9 @@ func (c *Client) BuildHTTPServerStreamWsRequest(ctx context.Context, v any) (*ht
 		scheme = "wss"
 	}
 	u := &url.URL{Scheme: scheme, Host: c.host, Path: HTTPServerStreamWsTestHTTPGrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-http-grpc", "http_server_stream_ws", u.String(), err)
@@ -347,6 +360,9 @@ func (c *Client) BuildHTTPClientStreamWsRequest(ctx context.Context, v any) (*ht
 		scheme = "wss"
 	}
 	u := &url.URL{Scheme: scheme, Host: c.host, Path: HTTPClientStreamWsTestHTTPGrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-http-grpc", "http_client_stream_ws", u.String(), err)
@@ -419,6 +435,9 @@ func (c *Client) BuildHTTPBidiStreamWsRequest(ctx context.Context, v any) (*http
 		scheme = "wss"
 	}
 	u := &url.URL{Scheme: scheme, Host: c.host, Path: HTTPBidiStreamWsTestHTTPGrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-http-grpc", "http_bidi_stream_ws", u.String(), err)
@@ -483,6 +502,9 @@ func DecodeHTTPBidiStreamWsResponse(decoder func(*http.Response) goahttp.Decoder
 // path set to call the "test-http-grpc" service "mixed_no_stream" endpoint
 func (c *Client) BuildMixedNoStreamRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: MixedNoStreamTestHTTPGrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-http-grpc", "mixed_no_stream", u.String(), err)
@@ -564,6 +586,9 @@ func DecodeMixedNoStreamResponse(decoder func(*http.Response) goahttp.Decoder, r
 // endpoint
 func (c *Client) BuildMixedServerStreamRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: MixedServerStreamTestHTTPGrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-http-grpc", "mixed_server_stream", u.String(), err)
@@ -636,6 +661,9 @@ func (c *Client) BuildMixedClientStreamWsGrpcRequest(ctx context.Context, v any)
 		scheme = "wss"
 	}
 	u := &url.URL{Scheme: scheme, Host: c.host, Path: MixedClientStreamWsGrpcTestHTTPGrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-http-grpc", "mixed_client_stream_ws_grpc", u.String(), err)
@@ -709,6 +737,9 @@ func (c *Client) BuildMixedBidiStreamWsGrpcRequest(ctx context.Context, v any) (
 		scheme = "wss"
 	}
 	u := &url.URL{Scheme: scheme, Host: c.host, Path: MixedBidiStreamWsGrpcTestHTTPGrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-http-grpc", "mixed_bidi_stream_ws_grpc", u.String(), err)

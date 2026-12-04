@@ -15,6 +15,8 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
+	"strings"
 
 	goahttp "goa.design/goa/v3/http"
 )
@@ -23,6 +25,12 @@ import (
 // set to call the "Arnz" service "create" endpoint
 func (c *Client) BuildCreateRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: CreateArnzPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix
+		if strings.HasSuffix(c.BasePath, "/") {
+			u.Path += "/"
+		}
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("Arnz", "create", u.String(), err)
@@ -87,6 +95,12 @@ func DecodeCreateResponse(decoder func(*http.Response) goahttp.Decoder, restoreB
 // to call the "Arnz" service "read" endpoint
 func (c *Client) BuildReadRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ReadArnzPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix
+		if strings.HasSuffix(c.BasePath, "/") {
+			u.Path += "/"
+		}
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("Arnz", "read", u.String(), err)
@@ -151,6 +165,12 @@ func DecodeReadResponse(decoder func(*http.Response) goahttp.Decoder, restoreBod
 // set to call the "Arnz" service "update" endpoint
 func (c *Client) BuildUpdateRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UpdateArnzPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix
+		if strings.HasSuffix(c.BasePath, "/") {
+			u.Path += "/"
+		}
+	}
 	req, err := http.NewRequest("PUT", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("Arnz", "update", u.String(), err)
@@ -215,6 +235,12 @@ func DecodeUpdateResponse(decoder func(*http.Response) goahttp.Decoder, restoreB
 // set to call the "Arnz" service "delete" endpoint
 func (c *Client) BuildDeleteRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeleteArnzPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix
+		if strings.HasSuffix(c.BasePath, "/") {
+			u.Path += "/"
+		}
+	}
 	req, err := http.NewRequest("DELETE", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("Arnz", "delete", u.String(), err)
@@ -279,6 +305,9 @@ func DecodeDeleteResponse(decoder func(*http.Response) goahttp.Decoder, restoreB
 // set to call the "Arnz" service "health" endpoint
 func (c *Client) BuildHealthRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: HealthArnzPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("Arnz", "health", u.String(), err)

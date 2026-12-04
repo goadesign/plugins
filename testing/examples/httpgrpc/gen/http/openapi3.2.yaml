@@ -86,34 +86,38 @@ paths:
                                     - data
     /http/ws/bidi:
         get:
-            tags:
-                - test-http-grpc
-            summary: http_bidi_stream_ws test-http-grpc
             operationId: test-http-grpc#http_bidi_stream_ws
             responses:
                 "101":
-                    description: Switching Protocols response.
                     content:
                         application/json:
-                            schema:
-                                $ref: '#/components/schemas/DivisionByZeroError'
                             example:
                                 message: Quaerat suscipit minus.
-    /http/ws/client:
-        get:
+                            schema:
+                                $ref: '#/components/schemas/DivisionByZeroError'
+                    description: Switching Protocols response.
+            summary: http_bidi_stream_ws test-http-grpc
             tags:
                 - test-http-grpc
-            summary: http_client_stream_ws test-http-grpc
+            x-goa-streaming-payload:
+                $ref: '#/components/schemas/DivisionByZeroError'
+    /http/ws/client:
+        get:
             operationId: test-http-grpc#http_client_stream_ws
             responses:
                 "101":
-                    description: Switching Protocols response.
                     content:
                         application/json:
-                            schema:
-                                $ref: '#/components/schemas/HTTPNoStreamResponseBody'
                             example:
                                 out: Nihil eos.
+                            schema:
+                                $ref: '#/components/schemas/HTTPNoStreamResponseBody'
+                    description: Switching Protocols response.
+            summary: http_client_stream_ws test-http-grpc
+            tags:
+                - test-http-grpc
+            x-goa-streaming-payload:
+                $ref: '#/components/schemas/DivisionByZeroError'
     /http/ws/server:
         get:
             tags:
@@ -131,34 +135,38 @@ paths:
                                 message: Et sunt.
     /mixed/bidi-stream/ws:
         get:
-            tags:
-                - test-http-grpc
-            summary: mixed_bidi_stream_ws_grpc test-http-grpc
             operationId: test-http-grpc#mixed_bidi_stream_ws_grpc
             responses:
                 "101":
-                    description: Switching Protocols response.
                     content:
                         application/json:
-                            schema:
-                                $ref: '#/components/schemas/DivisionByZeroError'
                             example:
                                 message: Eum qui nam rerum eveniet ducimus dolores.
-    /mixed/client-stream/ws:
-        get:
+                            schema:
+                                $ref: '#/components/schemas/DivisionByZeroError'
+                    description: Switching Protocols response.
+            summary: mixed_bidi_stream_ws_grpc test-http-grpc
             tags:
                 - test-http-grpc
-            summary: mixed_client_stream_ws_grpc test-http-grpc
+            x-goa-streaming-payload:
+                $ref: '#/components/schemas/DivisionByZeroError'
+    /mixed/client-stream/ws:
+        get:
             operationId: test-http-grpc#mixed_client_stream_ws_grpc
             responses:
                 "101":
-                    description: Switching Protocols response.
                     content:
                         application/json:
-                            schema:
-                                $ref: '#/components/schemas/HTTPNoStreamResponseBody'
                             example:
                                 out: Porro soluta.
+                            schema:
+                                $ref: '#/components/schemas/HTTPNoStreamResponseBody'
+                    description: Switching Protocols response.
+            summary: mixed_client_stream_ws_grpc test-http-grpc
+            tags:
+                - test-http-grpc
+            x-goa-streaming-payload:
+                $ref: '#/components/schemas/DivisionByZeroError'
     /mixed/no-stream:
         post:
             tags:

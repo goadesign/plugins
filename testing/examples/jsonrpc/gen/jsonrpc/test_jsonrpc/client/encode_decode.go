@@ -15,6 +15,8 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
+	"strings"
 
 	"github.com/google/uuid"
 	goahttp "goa.design/goa/v3/http"
@@ -26,6 +28,12 @@ import (
 // and path set to call the "test-jsonrpc" service "jsonrpc_no_stream" endpoint
 func (c *Client) BuildJsonrpcNoStreamRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: JsonrpcNoStreamTestJsonrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix
+		if strings.HasSuffix(c.BasePath, "/") {
+			u.Path += "/"
+		}
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-jsonrpc", "jsonrpc_no_stream", u.String(), err)
@@ -128,6 +136,12 @@ func DecodeJsonrpcNoStreamResponse(decoder func(*http.Response) goahttp.Decoder,
 // "jsonrpc_no_stream_error" endpoint
 func (c *Client) BuildJsonrpcNoStreamErrorRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: JsonrpcNoStreamErrorTestJsonrpcPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix
+		if strings.HasSuffix(c.BasePath, "/") {
+			u.Path += "/"
+		}
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("test-jsonrpc", "jsonrpc_no_stream_error", u.String(), err)

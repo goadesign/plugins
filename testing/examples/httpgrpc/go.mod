@@ -1,11 +1,11 @@
 module goa.design/plugins/v3/testing/examples/httpgrpc
 
-go 1.27.3
+go 1.26.0
 
 require (
 	github.com/gorilla/websocket v1.5.3
 	goa.design/clue v1.3.0
-	goa.design/goa/v3 v3.36.0
+	goa.design/goa/v3 v3.37.0
 	goa.design/plugins/v3 v3.0.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12

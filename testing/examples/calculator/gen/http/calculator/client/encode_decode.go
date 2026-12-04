@@ -15,6 +15,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
 
 	goahttp "goa.design/goa/v3/http"
 	calculator "goa.design/plugins/v3/testing/examples/calculator/gen/calculator"
@@ -24,6 +25,9 @@ import (
 // to call the "calculator" service "add" endpoint
 func (c *Client) BuildAddRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: AddCalculatorPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("calculator", "add", u.String(), err)
@@ -104,6 +108,9 @@ func DecodeAddResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody
 // set to call the "calculator" service "divide" endpoint
 func (c *Client) BuildDivideRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DivideCalculatorPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("calculator", "divide", u.String(), err)
@@ -201,6 +208,9 @@ func DecodeDivideResponse(decoder func(*http.Response) goahttp.Decoder, restoreB
 // path set to call the "calculator" service "factorial" endpoint
 func (c *Client) BuildFactorialRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: FactorialCalculatorPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("calculator", "factorial", u.String(), err)
@@ -298,6 +308,9 @@ func DecodeFactorialResponse(decoder func(*http.Response) goahttp.Decoder, resto
 // path set to call the "calculator" service "statistics" endpoint
 func (c *Client) BuildStatisticsRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: StatisticsCalculatorPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("calculator", "statistics", u.String(), err)
@@ -402,6 +415,9 @@ func (c *Client) BuildBatchAddRequest(ctx context.Context, v any) (*http.Request
 		scheme = "wss"
 	}
 	u := &url.URL{Scheme: scheme, Host: c.host, Path: BatchAddCalculatorPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("calculator", "batch_add", u.String(), err)

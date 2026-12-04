@@ -16,6 +16,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
 
 	goahttp "goa.design/goa/v3/http"
 	tscap "goa.design/plugins/v3/tscap/example/gen/tscap"
@@ -25,6 +26,9 @@ import (
 // to call the "tscap" service "list" endpoint
 func (c *Client) BuildListRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ListTscapPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("tscap", "list", u.String(), err)
@@ -84,6 +88,9 @@ func DecodeListResponse(decoder func(*http.Response) goahttp.Decoder, restoreBod
 // set to call the "tscap" service "create" endpoint
 func (c *Client) BuildCreateRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: CreateTscapPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("tscap", "create", u.String(), err)
@@ -171,6 +178,10 @@ func (c *Client) BuildAdminRequest(ctx context.Context, v any) (*http.Request, e
 
 	rawPath := fmt.Sprintf("/items/%v", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: AdminTscapPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("DELETE", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("tscap", "admin", u.String(), err)
@@ -222,6 +233,9 @@ func DecodeAdminResponse(decoder func(*http.Response) goahttp.Decoder, restoreBo
 // set to call the "tscap" service "health" endpoint
 func (c *Client) BuildHealthRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: HealthTscapPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("tscap", "health", u.String(), err)

@@ -16,6 +16,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
 
 	goahttp "goa.design/goa/v3/http"
 	archiver "goa.design/plugins/v3/goakit/examples/fetcher/archiver/gen/archiver"
@@ -26,6 +27,9 @@ import (
 // set to call the "archiver" service "archive" endpoint
 func (c *Client) BuildArchiveRequest(ctx context.Context, v any) (*http.Request, error) {
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ArchiveArchiverPath()}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+	}
 	req, err := http.NewRequest("POST", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("archiver", "archive", u.String(), err)
@@ -124,6 +128,10 @@ func (c *Client) BuildReadRequest(ctx context.Context, v any) (*http.Request, er
 
 	rawPath := fmt.Sprintf("/archive/%v", url.PathEscape(fmt.Sprint(id)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ReadArchiverPath(id), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("archiver", "read", u.String(), err)

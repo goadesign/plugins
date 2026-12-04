@@ -1,6 +1,6 @@
 module goa.design/plugins/v3
 
-go 1.27.3
+go 1.26.0
 
 require (
 	github.com/aws/aws-lambda-go v1.55.1
@@ -9,7 +9,7 @@ require (
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/zap v1.28.0
 	goa.design/clue v1.3.0
-	goa.design/goa/v3 v3.36.0
+	goa.design/goa/v3 v3.37.0
 	goa.design/model v1.16.10
 	gopkg.in/yaml.v3 v3.0.1
 )

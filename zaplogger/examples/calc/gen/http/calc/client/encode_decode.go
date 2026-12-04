@@ -16,6 +16,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
 
 	goahttp "goa.design/goa/v3/http"
 	calc "goa.design/plugins/v3/zaplogger/examples/calc/gen/calc"
@@ -39,6 +40,10 @@ func (c *Client) BuildAddRequest(ctx context.Context, v any) (*http.Request, err
 
 	rawPath := fmt.Sprintf("/add/%v/%v", url.PathEscape(fmt.Sprint(a)), url.PathEscape(fmt.Sprint(b)))
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: AddCalcPath(a, b), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("calc", "add", u.String(), err)

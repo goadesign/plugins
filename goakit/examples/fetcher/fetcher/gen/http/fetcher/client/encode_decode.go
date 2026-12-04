@@ -16,6 +16,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path"
 
 	goahttp "goa.design/goa/v3/http"
 	fetcher "goa.design/plugins/v3/goakit/examples/fetcher/fetcher/gen/fetcher"
@@ -38,6 +39,10 @@ func (c *Client) BuildFetchRequest(ctx context.Context, v any) (*http.Request, e
 
 	rawPath := fmt.Sprintf("/fetch/%v", (&url.URL{Path: fmt.Sprint(url_)}).EscapedPath())
 	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: FetchFetcherPath(url_), RawPath: rawPath}
+	if prefix := path.Join("/", c.BasePath); prefix != "/" {
+		u.Path = prefix + u.Path
+		u.RawPath = (&url.URL{Path: prefix}).EscapedPath() + u.RawPath
+	}
 	req, err := http.NewRequest("GET", u.String(), nil)
 	if err != nil {
 		return nil, goahttp.ErrInvalidURL("fetcher", "fetch", u.String(), err)
