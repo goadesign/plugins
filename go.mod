@@ -1,6 +1,6 @@
 module goa.design/plugins/v3
 
-go 1.26.0
+go 1.27.3
 
 require (
 	github.com/aws/aws-lambda-go v1.55.1
@@ -10,7 +10,7 @@ require (
 	go.uber.org/zap v1.28.0
 	goa.design/clue v1.3.0
 	goa.design/goa/v3 v3.37.0
-	goa.design/model v1.16.10
+	goa.design/model v1.16.11
 	gopkg.in/yaml.v3 v3.0.1
 )
 
