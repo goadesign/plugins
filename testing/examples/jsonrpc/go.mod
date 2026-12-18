@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/google/uuid v1.6.0
 	goa.design/clue v1.3.0
-	goa.design/goa/v3 v3.37.1
+	goa.design/goa/v3 v3.38.0
 	goa.design/plugins/v3 v3.21.5
 	gopkg.in/yaml.v3 v3.0.1
 )
