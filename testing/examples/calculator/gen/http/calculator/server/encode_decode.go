@@ -115,7 +115,9 @@ func EncodeDivideError(encoder func(context.Context, http.ResponseWriter) goahtt
 		switch en.GoaErrorName() {
 		case "division_by_zero":
 			var res *calculator.CalculatorError
-			errors.As(v, &res)
+			if !errors.As(v, &res) {
+				break
+			}
 			enc := encoder(ctx, w)
 			var body any
 			if formatter != nil {
@@ -123,12 +125,11 @@ func EncodeDivideError(encoder func(context.Context, http.ResponseWriter) goahtt
 			} else {
 				body = NewDivideDivisionByZeroResponseBody(res)
 			}
-			w.Header().Set("goa-error", res.GoaErrorName())
+			w.Header().Set("goa-error", "division_by_zero")
 			w.WriteHeader(http.StatusBadRequest)
 			return enc.Encode(body)
-		default:
-			return encodeError(ctx, w, v)
 		}
+		return encodeError(ctx, w, v)
 	}
 }
 
@@ -186,7 +187,9 @@ func EncodeFactorialError(encoder func(context.Context, http.ResponseWriter) goa
 		switch en.GoaErrorName() {
 		case "invalid_input":
 			var res *calculator.CalculatorError
-			errors.As(v, &res)
+			if !errors.As(v, &res) {
+				break
+			}
 			enc := encoder(ctx, w)
 			var body any
 			if formatter != nil {
@@ -194,12 +197,11 @@ func EncodeFactorialError(encoder func(context.Context, http.ResponseWriter) goa
 			} else {
 				body = NewFactorialInvalidInputResponseBody(res)
 			}
-			w.Header().Set("goa-error", res.GoaErrorName())
+			w.Header().Set("goa-error", "invalid_input")
 			w.WriteHeader(http.StatusBadRequest)
 			return enc.Encode(body)
-		default:
-			return encodeError(ctx, w, v)
 		}
+		return encodeError(ctx, w, v)
 	}
 }
 
@@ -257,7 +259,9 @@ func EncodeStatisticsError(encoder func(context.Context, http.ResponseWriter) go
 		switch en.GoaErrorName() {
 		case "empty_list":
 			var res *calculator.CalculatorError
-			errors.As(v, &res)
+			if !errors.As(v, &res) {
+				break
+			}
 			enc := encoder(ctx, w)
 			var body any
 			if formatter != nil {
@@ -265,11 +269,10 @@ func EncodeStatisticsError(encoder func(context.Context, http.ResponseWriter) go
 			} else {
 				body = NewStatisticsEmptyListResponseBody(res)
 			}
-			w.Header().Set("goa-error", res.GoaErrorName())
+			w.Header().Set("goa-error", "empty_list")
 			w.WriteHeader(http.StatusBadRequest)
 			return enc.Encode(body)
-		default:
-			return encodeError(ctx, w, v)
 		}
+		return encodeError(ctx, w, v)
 	}
 }

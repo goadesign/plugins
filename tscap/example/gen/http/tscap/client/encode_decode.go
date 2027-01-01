@@ -44,6 +44,14 @@ func (c *Client) BuildListRequest(ctx context.Context, v any) (*http.Request, er
 // list endpoint. restoreBody controls whether the response body should be
 // restored after having been read.
 func DecodeListResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeListResponse(decoder, restoreBody, nil)
+}
+
+// decodeListResponse decodes a response like DecodeListResponse and calls
+// responseErrorDecoder for a response no generated case recognizes. A nil
+// responseErrorDecoder, or one that returns a nil error, keeps the invalid
+// response fallback.
+func decodeListResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -78,6 +86,13 @@ func DecodeListResponse(decoder func(*http.Response) goahttp.Decoder, restoreBod
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("tscap", "list", err)
+			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
 			}
 			return nil, goahttp.ErrInvalidResponse("tscap", "list", resp.StatusCode, string(body))
 		}
@@ -122,6 +137,14 @@ func EncodeCreateRequest(encoder func(*http.Request) goahttp.Encoder) func(*http
 // create endpoint. restoreBody controls whether the response body should be
 // restored after having been read.
 func DecodeCreateResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeCreateResponse(decoder, restoreBody, nil)
+}
+
+// decodeCreateResponse decodes a response like DecodeCreateResponse and calls
+// responseErrorDecoder for a response no generated case recognizes. A nil
+// responseErrorDecoder, or one that returns a nil error, keeps the invalid
+// response fallback.
+func decodeCreateResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -156,6 +179,13 @@ func DecodeCreateResponse(decoder func(*http.Response) goahttp.Decoder, restoreB
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("tscap", "create", err)
+			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
 			}
 			return nil, goahttp.ErrInvalidResponse("tscap", "create", resp.StatusCode, string(body))
 		}
@@ -197,6 +227,14 @@ func (c *Client) BuildAdminRequest(ctx context.Context, v any) (*http.Request, e
 // admin endpoint. restoreBody controls whether the response body should be
 // restored after having been read.
 func DecodeAdminResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeAdminResponse(decoder, restoreBody, nil)
+}
+
+// decodeAdminResponse decodes a response like DecodeAdminResponse and calls
+// responseErrorDecoder for a response no generated case recognizes. A nil
+// responseErrorDecoder, or one that returns a nil error, keeps the invalid
+// response fallback.
+func decodeAdminResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -223,6 +261,13 @@ func DecodeAdminResponse(decoder func(*http.Response) goahttp.Decoder, restoreBo
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("tscap", "admin", err)
+			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
 			}
 			return nil, goahttp.ErrInvalidResponse("tscap", "admin", resp.StatusCode, string(body))
 		}
@@ -251,6 +296,14 @@ func (c *Client) BuildHealthRequest(ctx context.Context, v any) (*http.Request, 
 // health endpoint. restoreBody controls whether the response body should be
 // restored after having been read.
 func DecodeHealthResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeHealthResponse(decoder, restoreBody, nil)
+}
+
+// decodeHealthResponse decodes a response like DecodeHealthResponse and calls
+// responseErrorDecoder for a response no generated case recognizes. A nil
+// responseErrorDecoder, or one that returns a nil error, keeps the invalid
+// response fallback.
+func decodeHealthResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -285,6 +338,13 @@ func DecodeHealthResponse(decoder func(*http.Response) goahttp.Decoder, restoreB
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("tscap", "health", err)
+			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
 			}
 			return nil, goahttp.ErrInvalidResponse("tscap", "health", resp.StatusCode, string(body))
 		}

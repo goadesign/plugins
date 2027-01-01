@@ -59,6 +59,14 @@ func EncodeHTTPNoStreamRequest(encoder func(*http.Request) goahttp.Encoder) func
 // test-http-grpc http_no_stream endpoint. restoreBody controls whether the
 // response body should be restored after having been read.
 func DecodeHTTPNoStreamResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeHTTPNoStreamResponse(decoder, restoreBody, nil)
+}
+
+// decodeHTTPNoStreamResponse decodes a response like
+// DecodeHTTPNoStreamResponse and calls responseErrorDecoder for a response no
+// generated case recognizes. A nil responseErrorDecoder, or one that returns a
+// nil error, keeps the invalid response fallback.
+func decodeHTTPNoStreamResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -98,6 +106,13 @@ func DecodeHTTPNoStreamResponse(decoder func(*http.Response) goahttp.Decoder, re
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("test-http-grpc", "http_no_stream", err)
+			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
 			}
 			return nil, goahttp.ErrInvalidResponse("test-http-grpc", "http_no_stream", resp.StatusCode, string(body))
 		}
@@ -146,6 +161,14 @@ func EncodeHTTPNoStreamErrorRequest(encoder func(*http.Request) goahttp.Encoder)
 //   - "division_by_zero" (type *testhttpgrpc.DivisionByZeroError): http.StatusBadRequest
 //   - error: internal error
 func DecodeHTTPNoStreamErrorResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeHTTPNoStreamErrorResponse(decoder, restoreBody, nil)
+}
+
+// decodeHTTPNoStreamErrorResponse decodes a response like
+// DecodeHTTPNoStreamErrorResponse and calls responseErrorDecoder for a
+// response no generated case recognizes. A nil responseErrorDecoder, or one
+// that returns a nil error, keeps the invalid response fallback.
+func decodeHTTPNoStreamErrorResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -200,6 +223,13 @@ func DecodeHTTPNoStreamErrorResponse(decoder func(*http.Response) goahttp.Decode
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("test-http-grpc", "http_no_stream_error", err)
 			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
+			}
 			return nil, goahttp.ErrInvalidResponse("test-http-grpc", "http_no_stream_error", resp.StatusCode, string(body))
 		}
 	}
@@ -228,6 +258,14 @@ func (c *Client) BuildHTTPServerStreamSseRequest(ctx context.Context, v any) (*h
 // by the test-http-grpc http_server_stream_sse endpoint. restoreBody controls
 // whether the response body should be restored after having been read.
 func DecodeHTTPServerStreamSseResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeHTTPServerStreamSseResponse(decoder, restoreBody, nil)
+}
+
+// decodeHTTPServerStreamSseResponse decodes a response like
+// DecodeHTTPServerStreamSseResponse and calls responseErrorDecoder for a
+// response no generated case recognizes. A nil responseErrorDecoder, or one
+// that returns a nil error, keeps the invalid response fallback.
+func decodeHTTPServerStreamSseResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -268,6 +306,13 @@ func DecodeHTTPServerStreamSseResponse(decoder func(*http.Response) goahttp.Deco
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("test-http-grpc", "http_server_stream_sse", err)
 			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
+			}
 			return nil, goahttp.ErrInvalidResponse("test-http-grpc", "http_server_stream_sse", resp.StatusCode, string(body))
 		}
 	}
@@ -303,6 +348,14 @@ func (c *Client) BuildHTTPServerStreamWsRequest(ctx context.Context, v any) (*ht
 // the test-http-grpc http_server_stream_ws endpoint. restoreBody controls
 // whether the response body should be restored after having been read.
 func DecodeHTTPServerStreamWsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeHTTPServerStreamWsResponse(decoder, restoreBody, nil)
+}
+
+// decodeHTTPServerStreamWsResponse decodes a response like
+// DecodeHTTPServerStreamWsResponse and calls responseErrorDecoder for a
+// response no generated case recognizes. A nil responseErrorDecoder, or one
+// that returns a nil error, keeps the invalid response fallback.
+func decodeHTTPServerStreamWsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -343,6 +396,13 @@ func DecodeHTTPServerStreamWsResponse(decoder func(*http.Response) goahttp.Decod
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("test-http-grpc", "http_server_stream_ws", err)
 			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
+			}
 			return nil, goahttp.ErrInvalidResponse("test-http-grpc", "http_server_stream_ws", resp.StatusCode, string(body))
 		}
 	}
@@ -378,6 +438,14 @@ func (c *Client) BuildHTTPClientStreamWsRequest(ctx context.Context, v any) (*ht
 // the test-http-grpc http_client_stream_ws endpoint. restoreBody controls
 // whether the response body should be restored after having been read.
 func DecodeHTTPClientStreamWsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeHTTPClientStreamWsResponse(decoder, restoreBody, nil)
+}
+
+// decodeHTTPClientStreamWsResponse decodes a response like
+// DecodeHTTPClientStreamWsResponse and calls responseErrorDecoder for a
+// response no generated case recognizes. A nil responseErrorDecoder, or one
+// that returns a nil error, keeps the invalid response fallback.
+func decodeHTTPClientStreamWsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -418,6 +486,13 @@ func DecodeHTTPClientStreamWsResponse(decoder func(*http.Response) goahttp.Decod
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("test-http-grpc", "http_client_stream_ws", err)
 			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
+			}
 			return nil, goahttp.ErrInvalidResponse("test-http-grpc", "http_client_stream_ws", resp.StatusCode, string(body))
 		}
 	}
@@ -453,6 +528,14 @@ func (c *Client) BuildHTTPBidiStreamWsRequest(ctx context.Context, v any) (*http
 // the test-http-grpc http_bidi_stream_ws endpoint. restoreBody controls
 // whether the response body should be restored after having been read.
 func DecodeHTTPBidiStreamWsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeHTTPBidiStreamWsResponse(decoder, restoreBody, nil)
+}
+
+// decodeHTTPBidiStreamWsResponse decodes a response like
+// DecodeHTTPBidiStreamWsResponse and calls responseErrorDecoder for a response
+// no generated case recognizes. A nil responseErrorDecoder, or one that
+// returns a nil error, keeps the invalid response fallback.
+func decodeHTTPBidiStreamWsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -492,6 +575,13 @@ func DecodeHTTPBidiStreamWsResponse(decoder func(*http.Response) goahttp.Decoder
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("test-http-grpc", "http_bidi_stream_ws", err)
+			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
 			}
 			return nil, goahttp.ErrInvalidResponse("test-http-grpc", "http_bidi_stream_ws", resp.StatusCode, string(body))
 		}
@@ -536,6 +626,14 @@ func EncodeMixedNoStreamRequest(encoder func(*http.Request) goahttp.Encoder) fun
 // test-http-grpc mixed_no_stream endpoint. restoreBody controls whether the
 // response body should be restored after having been read.
 func DecodeMixedNoStreamResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeMixedNoStreamResponse(decoder, restoreBody, nil)
+}
+
+// decodeMixedNoStreamResponse decodes a response like
+// DecodeMixedNoStreamResponse and calls responseErrorDecoder for a response no
+// generated case recognizes. A nil responseErrorDecoder, or one that returns a
+// nil error, keeps the invalid response fallback.
+func decodeMixedNoStreamResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -576,6 +674,13 @@ func DecodeMixedNoStreamResponse(decoder func(*http.Response) goahttp.Decoder, r
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("test-http-grpc", "mixed_no_stream", err)
 			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
+			}
 			return nil, goahttp.ErrInvalidResponse("test-http-grpc", "mixed_no_stream", resp.StatusCode, string(body))
 		}
 	}
@@ -604,6 +709,14 @@ func (c *Client) BuildMixedServerStreamRequest(ctx context.Context, v any) (*htt
 // the test-http-grpc mixed_server_stream endpoint. restoreBody controls
 // whether the response body should be restored after having been read.
 func DecodeMixedServerStreamResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeMixedServerStreamResponse(decoder, restoreBody, nil)
+}
+
+// decodeMixedServerStreamResponse decodes a response like
+// DecodeMixedServerStreamResponse and calls responseErrorDecoder for a
+// response no generated case recognizes. A nil responseErrorDecoder, or one
+// that returns a nil error, keeps the invalid response fallback.
+func decodeMixedServerStreamResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -644,6 +757,13 @@ func DecodeMixedServerStreamResponse(decoder func(*http.Response) goahttp.Decode
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("test-http-grpc", "mixed_server_stream", err)
 			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
+			}
 			return nil, goahttp.ErrInvalidResponse("test-http-grpc", "mixed_server_stream", resp.StatusCode, string(body))
 		}
 	}
@@ -680,6 +800,14 @@ func (c *Client) BuildMixedClientStreamWsGrpcRequest(ctx context.Context, v any)
 // restoreBody controls whether the response body should be restored after
 // having been read.
 func DecodeMixedClientStreamWsGrpcResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeMixedClientStreamWsGrpcResponse(decoder, restoreBody, nil)
+}
+
+// decodeMixedClientStreamWsGrpcResponse decodes a response like
+// DecodeMixedClientStreamWsGrpcResponse and calls responseErrorDecoder for a
+// response no generated case recognizes. A nil responseErrorDecoder, or one
+// that returns a nil error, keeps the invalid response fallback.
+func decodeMixedClientStreamWsGrpcResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -720,6 +848,13 @@ func DecodeMixedClientStreamWsGrpcResponse(decoder func(*http.Response) goahttp.
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("test-http-grpc", "mixed_client_stream_ws_grpc", err)
 			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
+			}
 			return nil, goahttp.ErrInvalidResponse("test-http-grpc", "mixed_client_stream_ws_grpc", resp.StatusCode, string(body))
 		}
 	}
@@ -755,6 +890,14 @@ func (c *Client) BuildMixedBidiStreamWsGrpcRequest(ctx context.Context, v any) (
 // by the test-http-grpc mixed_bidi_stream_ws_grpc endpoint. restoreBody
 // controls whether the response body should be restored after having been read.
 func DecodeMixedBidiStreamWsGrpcResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeMixedBidiStreamWsGrpcResponse(decoder, restoreBody, nil)
+}
+
+// decodeMixedBidiStreamWsGrpcResponse decodes a response like
+// DecodeMixedBidiStreamWsGrpcResponse and calls responseErrorDecoder for a
+// response no generated case recognizes. A nil responseErrorDecoder, or one
+// that returns a nil error, keeps the invalid response fallback.
+func decodeMixedBidiStreamWsGrpcResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -794,6 +937,13 @@ func DecodeMixedBidiStreamWsGrpcResponse(decoder func(*http.Response) goahttp.De
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("test-http-grpc", "mixed_bidi_stream_ws_grpc", err)
+			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
 			}
 			return nil, goahttp.ErrInvalidResponse("test-http-grpc", "mixed_bidi_stream_ws_grpc", resp.StatusCode, string(body))
 		}

@@ -65,7 +65,9 @@ func EncodeFetchError(encoder func(context.Context, http.ResponseWriter) goahttp
 		switch en.GoaErrorName() {
 		case "bad_request":
 			var res *goa.ServiceError
-			errors.As(v, &res)
+			if !errors.As(v, &res) {
+				break
+			}
 			enc := encoder(ctx, w)
 			var body any
 			if formatter != nil {
@@ -73,12 +75,14 @@ func EncodeFetchError(encoder func(context.Context, http.ResponseWriter) goahttp
 			} else {
 				body = NewFetchBadRequestResponseBody(res)
 			}
-			w.Header().Set("goa-error", res.GoaErrorName())
+			w.Header().Set("goa-error", "bad_request")
 			w.WriteHeader(http.StatusBadRequest)
 			return enc.Encode(body)
 		case "internal_error":
 			var res *goa.ServiceError
-			errors.As(v, &res)
+			if !errors.As(v, &res) {
+				break
+			}
 			enc := encoder(ctx, w)
 			var body any
 			if formatter != nil {
@@ -86,11 +90,10 @@ func EncodeFetchError(encoder func(context.Context, http.ResponseWriter) goahttp
 			} else {
 				body = NewFetchInternalErrorResponseBody(res)
 			}
-			w.Header().Set("goa-error", res.GoaErrorName())
+			w.Header().Set("goa-error", "internal_error")
 			w.WriteHeader(http.StatusInternalServerError)
 			return enc.Encode(body)
-		default:
-			return encodeError(ctx, w, v)
 		}
+		return encodeError(ctx, w, v)
 	}
 }

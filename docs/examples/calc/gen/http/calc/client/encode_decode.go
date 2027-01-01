@@ -59,6 +59,14 @@ func (c *Client) BuildAddRequest(ctx context.Context, v any) (*http.Request, err
 // endpoint. restoreBody controls whether the response body should be restored
 // after having been read.
 func DecodeAddResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return decodeAddResponse(decoder, restoreBody, nil)
+}
+
+// decodeAddResponse decodes a response like DecodeAddResponse and calls
+// responseErrorDecoder for a response no generated case recognizes. A nil
+// responseErrorDecoder, or one that returns a nil error, keeps the invalid
+// response fallback.
+func decodeAddResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool, responseErrorDecoder func(*http.Response) error) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
 		if restoreBody {
@@ -93,6 +101,13 @@ func DecodeAddResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return nil, goahttp.ErrDecodingError("calc", "add", err)
+			}
+			if responseErrorDecoder != nil {
+				errResp := *resp
+				errResp.Body = io.NopCloser(bytes.NewReader(body))
+				if err := responseErrorDecoder(&errResp); err != nil {
+					return nil, err
+				}
 			}
 			return nil, goahttp.ErrInvalidResponse("calc", "add", resp.StatusCode, string(body))
 		}

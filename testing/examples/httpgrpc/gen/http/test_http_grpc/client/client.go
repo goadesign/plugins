@@ -73,6 +73,17 @@ type Client struct {
 	// routes whose path is "/". The prefix is escaped once, so "%2F" is sent as
 	// "%252F". An empty BasePath or "/" leaves request paths unchanged.
 	BasePath string
+	// ResponseErrorDecoder decodes a response the generated decoder does not
+	// recognize, such as a validation error written with a custom formatter.
+	// It runs only for a response matched by no generated status or goa-error
+	// case, where the decoder would otherwise return goahttp.ErrInvalidResponse.
+	// A status code with a single declared error dispatches straight to that
+	// error without checking goa-error. A nil hook, or a hook that returns a
+	// nil error, keeps the fallback. The hook receives a copy of the response
+	// whose body it can read; the original body stays owned by the decoder.
+	// Like RestoreResponseBody, it is read when an endpoint closure is built
+	// (for example c.Read()), so set it before calling the endpoint constructors.
+	ResponseErrorDecoder func(*http.Response) error
 
 	scheme     string
 	host       string
@@ -123,7 +134,7 @@ func NewClient(
 func (c *Client) HTTPNoStream() goa.Endpoint {
 	var (
 		encodeRequest  = EncodeHTTPNoStreamRequest(c.encoder)
-		decodeResponse = DecodeHTTPNoStreamResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeHTTPNoStreamResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildHTTPNoStreamRequest(ctx, v)
@@ -147,7 +158,7 @@ func (c *Client) HTTPNoStream() goa.Endpoint {
 func (c *Client) HTTPNoStreamError() goa.Endpoint {
 	var (
 		encodeRequest  = EncodeHTTPNoStreamErrorRequest(c.encoder)
-		decodeResponse = DecodeHTTPNoStreamErrorResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeHTTPNoStreamErrorResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildHTTPNoStreamErrorRequest(ctx, v)
@@ -170,7 +181,7 @@ func (c *Client) HTTPNoStreamError() goa.Endpoint {
 // test-http-grpc service http_server_stream_sse server.
 func (c *Client) HTTPServerStreamSse() goa.Endpoint {
 	var (
-		decodeResponse = DecodeHTTPServerStreamSseResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeHTTPServerStreamSseResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildHTTPServerStreamSseRequest(ctx, v)
@@ -206,7 +217,7 @@ func (c *Client) HTTPServerStreamSse() goa.Endpoint {
 // test-http-grpc service http_server_stream_ws server.
 func (c *Client) HTTPServerStreamWs() goa.Endpoint {
 	var (
-		decodeResponse = DecodeHTTPServerStreamWsResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeHTTPServerStreamWsResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildHTTPServerStreamWsRequest(ctx, v)
@@ -243,7 +254,7 @@ func (c *Client) HTTPServerStreamWs() goa.Endpoint {
 // test-http-grpc service http_client_stream_ws server.
 func (c *Client) HTTPClientStreamWs() goa.Endpoint {
 	var (
-		decodeResponse = DecodeHTTPClientStreamWsResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeHTTPClientStreamWsResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildHTTPClientStreamWsRequest(ctx, v)
@@ -269,7 +280,7 @@ func (c *Client) HTTPClientStreamWs() goa.Endpoint {
 // test-http-grpc service http_bidi_stream_ws server.
 func (c *Client) HTTPBidiStreamWs() goa.Endpoint {
 	var (
-		decodeResponse = DecodeHTTPBidiStreamWsResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeHTTPBidiStreamWsResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildHTTPBidiStreamWsRequest(ctx, v)
@@ -296,7 +307,7 @@ func (c *Client) HTTPBidiStreamWs() goa.Endpoint {
 func (c *Client) MixedNoStream() goa.Endpoint {
 	var (
 		encodeRequest  = EncodeMixedNoStreamRequest(c.encoder)
-		decodeResponse = DecodeMixedNoStreamResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeMixedNoStreamResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildMixedNoStreamRequest(ctx, v)
@@ -319,7 +330,7 @@ func (c *Client) MixedNoStream() goa.Endpoint {
 // test-http-grpc service mixed_server_stream server.
 func (c *Client) MixedServerStream() goa.Endpoint {
 	var (
-		decodeResponse = DecodeMixedServerStreamResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeMixedServerStreamResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildMixedServerStreamRequest(ctx, v)
@@ -355,7 +366,7 @@ func (c *Client) MixedServerStream() goa.Endpoint {
 // test-http-grpc service mixed_client_stream_ws_grpc server.
 func (c *Client) MixedClientStreamWsGrpc() goa.Endpoint {
 	var (
-		decodeResponse = DecodeMixedClientStreamWsGrpcResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeMixedClientStreamWsGrpcResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildMixedClientStreamWsGrpcRequest(ctx, v)
@@ -381,7 +392,7 @@ func (c *Client) MixedClientStreamWsGrpc() goa.Endpoint {
 // test-http-grpc service mixed_bidi_stream_ws_grpc server.
 func (c *Client) MixedBidiStreamWsGrpc() goa.Endpoint {
 	var (
-		decodeResponse = DecodeMixedBidiStreamWsGrpcResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeMixedBidiStreamWsGrpcResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildMixedBidiStreamWsGrpcRequest(ctx, v)

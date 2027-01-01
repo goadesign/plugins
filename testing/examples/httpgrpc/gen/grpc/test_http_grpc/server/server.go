@@ -138,10 +138,10 @@ func (s *Server) GrpcNoStreamErrorDivByZero(ctx context.Context, message *test_h
 						}
 					}
 					if !found {
-						return nil, goagrpc.EncodeError(err)
+						break
 					}
-				} else {
-					errors.As(err, &er)
+				} else if !errors.As(err, &er) {
+					break
 				}
 				return nil, goagrpc.NewStatusError(codes.InvalidArgument, err, NewGrpcNoStreamErrorDivByZeroDivisionByZeroError(er))
 			}

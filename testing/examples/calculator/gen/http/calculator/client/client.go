@@ -46,6 +46,17 @@ type Client struct {
 	// routes whose path is "/". The prefix is escaped once, so "%2F" is sent as
 	// "%252F". An empty BasePath or "/" leaves request paths unchanged.
 	BasePath string
+	// ResponseErrorDecoder decodes a response the generated decoder does not
+	// recognize, such as a validation error written with a custom formatter.
+	// It runs only for a response matched by no generated status or goa-error
+	// case, where the decoder would otherwise return goahttp.ErrInvalidResponse.
+	// A status code with a single declared error dispatches straight to that
+	// error without checking goa-error. A nil hook, or a hook that returns a
+	// nil error, keeps the fallback. The hook receives a copy of the response
+	// whose body it can read; the original body stays owned by the decoder.
+	// Like RestoreResponseBody, it is read when an endpoint closure is built
+	// (for example c.Read()), so set it before calling the endpoint constructors.
+	ResponseErrorDecoder func(*http.Response) error
 
 	scheme     string
 	host       string
@@ -90,7 +101,7 @@ func NewClient(
 func (c *Client) Add() goa.Endpoint {
 	var (
 		encodeRequest  = EncodeAddRequest(c.encoder)
-		decodeResponse = DecodeAddResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeAddResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildAddRequest(ctx, v)
@@ -114,7 +125,7 @@ func (c *Client) Add() goa.Endpoint {
 func (c *Client) Divide() goa.Endpoint {
 	var (
 		encodeRequest  = EncodeDivideRequest(c.encoder)
-		decodeResponse = DecodeDivideResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeDivideResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildDivideRequest(ctx, v)
@@ -138,7 +149,7 @@ func (c *Client) Divide() goa.Endpoint {
 func (c *Client) Factorial() goa.Endpoint {
 	var (
 		encodeRequest  = EncodeFactorialRequest(c.encoder)
-		decodeResponse = DecodeFactorialResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeFactorialResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildFactorialRequest(ctx, v)
@@ -162,7 +173,7 @@ func (c *Client) Factorial() goa.Endpoint {
 func (c *Client) Statistics() goa.Endpoint {
 	var (
 		encodeRequest  = EncodeStatisticsRequest(c.encoder)
-		decodeResponse = DecodeStatisticsResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeStatisticsResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildStatisticsRequest(ctx, v)
@@ -185,7 +196,7 @@ func (c *Client) Statistics() goa.Endpoint {
 // service batch_add server.
 func (c *Client) BatchAdd() goa.Endpoint {
 	var (
-		decodeResponse = DecodeBatchAddResponse(c.decoder, c.RestoreResponseBody)
+		decodeResponse = decodeBatchAddResponse(c.decoder, c.RestoreResponseBody, c.ResponseErrorDecoder)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildBatchAddRequest(ctx, v)
